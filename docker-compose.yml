@@ -5,7 +5,7 @@ services:
     build: .
     container_name: 25rp18168_web
     ports:
-      - "8085:80"
+      - "8088:80"
     depends_on:
       - 25rp18168_db
     volumes:
