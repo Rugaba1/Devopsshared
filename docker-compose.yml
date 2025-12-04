@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  25rp18168_web:
+    build: .
+    container_name: 25rp18168_web
+    ports:
+      - "8085:80"
+    depends_on:
+      - 25rp18168_db
+    volumes:
+      - ./src:/var/www/html
+    networks:
+      - 25rpnet
+
+  25rp18168_db:
+    image: mysql:5.7
+    container_name: 25rp18168_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: 25rp18168_shareride_db
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3306:3306"
+    networks:
+      - 25rpnet
+
+  25rp18168_admin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: 25rp18168_admin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: 25rp18168_db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8086:80"
+    depends_on:
+      - 25rp18168_db
+    networks:
+      - 25rpnet
+
+volumes:
+  db_data:
+
+networks:
+  25rpnet:
+    driver: bridge
